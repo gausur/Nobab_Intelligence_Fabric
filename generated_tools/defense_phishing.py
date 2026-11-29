@@ -1,34 +1,37 @@
 #!/usr/bin/env python3
 # Nobab AI defense for phishing
-# Generated 2026-11-29 08:20:47.441174
+# Generated 2026-11-29 17:24:30.298788
 
 import re
+import requests
 import urllib.parse
-from urllib.request import urlopen
 
 def detect_phishing(url):
-    # Check if the URL is valid
+    parsed_url = urllib.parse.urlparse(url)
+    if parsed_url.scheme != "https":
+        return "Invalid URL"
     try:
-        urlopen(url)
-    except:
-        return False
-
-    # Extract the domain from the URL
-    domain = urllib.parse.urlparse(url).netloc
-
-    # Check if the domain is in the phishing database
-    with open("phishing_database.txt", "r") as f:
-        for line in f:
-            if line.strip() == domain:
-                return True
-
-    return False
+        response = requests.get(url)
+        if response.status_code != 200:
+            return "Invalid URL"
+        if "phish" in response.text.lower():
+            return "Possible phishing attempt"
+        else:
+            return "No phishing detected"
+    except requests.exceptions.ConnectionError:
+        return "Invalid URL"
 
 def mitigate_phishing(url):
-    # Check if the URL is a phishing URL
-    if detect_phishing(url):
-        # Redirect to the homepage
-        return "https://example.com"
-    else:
-        # Return the original URL
-        return url
+    parsed_url = urllib.parse.urlparse(url)
+    if parsed_url.scheme != "https":
+        return "Invalid URL"
+    try:
+        response = requests.get(url)
+        if response.status_code != 200:
+            return "Invalid URL"
+        if "phish" in response.text.lower():
+            return "Possible phishing attempt"
+        else:
+            return "No phishing detected"
+    except requests.exceptions.ConnectionError:
+        return "Invalid URL"
