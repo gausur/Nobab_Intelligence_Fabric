@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Nobab Security Toolkit – Auto‑generated from 3 threat intelligence entries.
-Build date: 2026-12-11T15:34:20.392292
+Nobab Security Toolkit – Auto‑generated from 2 threat intelligence entries.
+Build date: 2026-12-12T09:51:08.980170
 This toolkit performs basic threat detection and logging.
 """
 
@@ -45,6 +45,5 @@ if __name__ == "__main__":
 
 
 # Threat intelligence used:
-# 1. {'keyword': 'phishing', 'time': 1796979830.9015474}
-# 2. {'keyword': 'zero day exploit', 'time': 1796979839.0057242}
-# 3. {'keyword': 'ransomware', 'time': 1796979815.681449}
+# 1. {'keyword': 'zero day exploit', 'time': 1797053690.9098852}
+# 2. {'keyword': 'ransomware', 'time': 1797053657.4610572}
