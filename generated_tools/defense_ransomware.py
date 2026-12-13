@@ -1,36 +1,35 @@
 #!/usr/bin/env python3
 # Nobab AI defense for ransomware
-# Generated 2026-12-12 11:43:01.656466
+# Generated 2026-12-13 03:41:28.977758
 
 import os
-import shutil
 import subprocess
+import sys
 
-def detect_ransomware():
+def detect_ransomware(file_path):
     """
-    Detects if the system is affected by ransomware by checking for the presence of ransomware files and directories.
+    Detects ransomware by checking for the presence of a ransomware-specific file.
     """
-    ransomware_files = ['lock.bin', 'ransomware.exe', 'ransomware.dll', 'ransomware.sys']
-    ransomware_directories = ['Ransomware', 'Ransomware.exe', 'Ransomware.dll', 'Ransomware.sys']
+    ransomware_files = ['$ransomware.txt', '$ransomware.lock', '$ransomware.key']
     for file in ransomware_files:
-        if os.path.exists(file):
-            return True
-    for directory in ransomware_directories:
-        if os.path.exists(directory):
+        if os.path.exists(file_path + file):
             return True
     return False
 
-def mitigate_ransomware():
+def mitigate_ransomware(file_path):
     """
-    Mitigates ransomware attacks by restoring the system to its previous state.
+    Mitigates ransomware by restoring the original file and removing the ransomware-specific files.
     """
-    subprocess.run(['systemctl', 'restore'])
+    ransomware_files = ['$ransomware.txt', '$ransomware.lock', '$ransomware.key']
+    for file in ransomware_files:
+        subprocess.call(['rm', file_path + file])
+    subprocess.call(['cp', file_path + 'original', file_path])
+    subprocess.call(['rm', file_path + 'original'])
 
 def main():
-    if detect_ransomware():
-        mitigate_ransomware()
-    else:
-        print("No ransomware detected")
+    file_path = sys.argv[1]
+    if detect_ransomware(file_path):
+        mitigate_ransomware(file_path)
 
 if __name__ == '__main__':
     main()
