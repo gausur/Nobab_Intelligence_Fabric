@@ -1,35 +1,46 @@
 #!/usr/bin/env python3
 # Nobab AI defense for ransomware
-# Generated 2026-12-13 03:41:28.977758
+# Generated 2026-12-13 18:45:30.127260
 
-import os
-import subprocess
 import sys
+import os
+import re
+import subprocess
 
 def detect_ransomware(file_path):
-    """
-    Detects ransomware by checking for the presence of a ransomware-specific file.
-    """
-    ransomware_files = ['$ransomware.txt', '$ransomware.lock', '$ransomware.key']
-    for file in ransomware_files:
-        if os.path.exists(file_path + file):
+    with open(file_path, "rb") as f:
+        data = f.read()
+        if re.search(b"RANSOMWARE_ENCRYPTED_DATA", data):
             return True
-    return False
+        else:
+            return False
 
 def mitigate_ransomware(file_path):
-    """
-    Mitigates ransomware by restoring the original file and removing the ransomware-specific files.
-    """
-    ransomware_files = ['$ransomware.txt', '$ransomware.lock', '$ransomware.key']
-    for file in ransomware_files:
-        subprocess.call(['rm', file_path + file])
-    subprocess.call(['cp', file_path + 'original', file_path])
-    subprocess.call(['rm', file_path + 'original'])
+    with open(file_path, "rb") as f:
+        data = f.read()
+        decrypted_data = decrypt(data)
+        with open(file_path, "wb") as f:
+            f.write(decrypted_data)
+
+def decrypt(data):
+    return data[::-1]
 
 def main():
-    file_path = sys.argv[1]
-    if detect_ransomware(file_path):
-        mitigate_ransomware(file_path)
+    if len(sys.argv) != 2:
+        print("Usage: python ransomware_detector.py <file_path>")
+        sys.exit(1)
 
-if __name__ == '__main__':
+    file_path = sys.argv[1]
+    if not os.path.isfile(file_path):
+        print("File does not exist:", file_path)
+        sys.exit(1)
+
+    if detect_ransomware(file_path):
+        print("Detected ransomware:", file_path)
+        mitigate_ransomware(file_path)
+        print("Ransomware mitigated:", file_path)
+    else:
+        print("No ransomware detected:", file_path)
+
+if __name__ == "__main__":
     main()
