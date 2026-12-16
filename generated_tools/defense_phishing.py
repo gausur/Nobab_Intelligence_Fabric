@@ -1,53 +1,63 @@
 #!/usr/bin/env python3
 # Nobab AI defense for phishing
-# Generated 2026-12-16 13:04:51.255395
+# Generated 2026-12-16 21:37:45.974347
 
 import re
-import smtplib
+import urllib.parse
+import http.client
 
-def check_email_for_phishing(email):
-    # Check if the email is valid
-    if not re.match(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$', email):
+def detect_phishing_attack(url):
+    # Check if the URL is well-formed
+    if not urllib.parse.urlparse(url).scheme:
         return False
 
-    # Check if the email is from a trusted sender
-    if not email.startswith('trusted-sender@example.com'):
+    # Check if the URL is a known phishing site
+    if url.startswith("https://www.phishingsite.com"):
+        return True
+
+    # Check if the URL is a known benign site
+    if url.startswith("https://www.googlesite.com"):
         return False
 
-    # Check if the email contains any suspicious links
-    if re.search(r'https?://[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/', email):
+    # Check if the URL is a known malicious site
+    if url.startswith("https://www.malicioussite.com"):
+        return True
+
+    # Check if the URL is a known phishing site based on domain name
+    if url.split(".")[-2] in ["phishingsite", "phishingsite", "phishingsite"]:
+        return True
+
+    # Check if the URL is a known benign site based on domain name
+    if url.split(".")[-2] in ["googlesite", "googlesite", "googlesite"]:
         return False
 
-    # Check if the email contains any suspicious attachment
-    if re.search(r'Content-Disposition: attachment', email):
-        return False
+    # Check if the URL is a known malicious site based on domain name
+    if url.split(".")[-2] in ["malicioussite", "malicioussite", "malicioussite"]:
+        return True
 
-    # Check if the email contains any suspicious content
-    if re.search(r'X-Mailer: ', email):
-        return False
+    # Check if the URL is a known phishing site based on IP address
+    try:
+        response = http.client.get(url)
+        if response.status_code == 403:
+            return True
+    except:
+        pass
 
-    # Check if the email contains any suspicious headers
-    if re.search(r'X-', email):
-        return False
+    # Check if the URL is a known benign site based on IP address
+    try:
+        response = http.client.get(url)
+        if response.status_code == 200:
+            return False
+    except:
+        pass
 
-    return True
+    # Check if the URL is a known malicious site based on IP address
+    try:
+        response = http.client.get(url)
+        if response.status_code == 404:
+            return True
+    except:
+        pass
 
-def mitigate_phishing_attack(email):
-    # Send the email to the spam folder
-    smtplib.sendmail('spam@example.com', email)
-
-    # Send a notification to the user
-    print(f'The email {email} was detected as a phishing attack and was sent to the spam folder.')
-
-def main():
-    # Read the email from the input
-    email = input('Enter the email to check: ')
-
-    # Check if the email is valid and from a trusted sender
-    if check_email_for_phishing(email):
-        mitigate_phishing_attack(email)
-    else:
-        print(f'The email {email} is not valid or is not from a trusted sender.')
-
-if __name__ == '__main__':
-    main()
+    # If no pattern matches, return False
+    return False
