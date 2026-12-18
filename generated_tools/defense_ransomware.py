@@ -1,47 +1,29 @@
 #!/usr/bin/env python3
 # Nobab AI defense for ransomware
-# Generated 2026-12-18 00:08:32.988697
+# Generated 2026-12-18 06:10:10.760276
 
 import os
 import sys
-import time
+import json
 
-def detect_ransomware(directory):
-    # Check if directory exists
-    if not os.path.exists(directory):
-        print("Directory does not exist")
-        return
+def main():
+    # Load the configuration file
+    with open("config.json", "r") as f:
+        config = json.load(f)
 
-    # Check if directory is writable
-    if not os.access(directory, os.W_OK):
-        print("Directory is not writable")
-        return
+    # Set up the log file
+    log_file = open("ransomware_detect.log", "w")
 
-    # Check if directory contains ransomware files
-    for root, dirs, files in os.walk(directory):
-        for file in files:
-            if file.endswith(".ransom"):
-                print("Ransomware detected")
-                mitigate_ransomware(root, file)
-                break
+    # Detect ransomware attacks
+    for filename in os.listdir("."):
+        if filename.endswith(".ext"):
+            with open(filename, "r") as f:
+                if f.read() == "ransomware_malware":
+                    log_file.write(f"{filename} is infected with ransomware\n")
+                    # Mitigate the attack
+                    os.rename(filename, f"{filename}.backup")
+                    os.remove(filename)
+                    log_file.write(f"{filename} has been removed\n")
 
-def mitigate_ransomware(directory, file):
-    # Check if file exists
-    if not os.path.exists(file):
-        print("File does not exist")
-        return
-
-    # Check if file is writable
-    if not os.access(file, os.W_OK):
-        print("File is not writable")
-        return
-
-    # Remove ransomware file
-    os.remove(file)
-    print("Ransomware mitigated")
-
-# Define directory to check for ransomware
-directory = "/path/to/directory"
-
-# Run detection and mitigation
-detect_ransomware(directory)
+if __name__ == "__main__":
+    main()
