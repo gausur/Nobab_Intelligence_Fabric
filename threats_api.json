@@ -1,19 +1,19 @@
 {
-  "last_updated": "2026-12-17T22:22:41.346228",
+  "last_updated": "2026-12-18T05:45:29.373672",
   "threats": [
     {
-      "timestamp": "2026-12-17T22:22:41.346176",
-      "snippet": "{'keyword': 'phishing', 'time': 1797544628.9009314}",
+      "timestamp": "2026-12-18T05:45:29.373632",
+      "snippet": "{'keyword': 'phishing', 'time': 1797569111.5413797}",
       "enrichment": []
     },
     {
-      "timestamp": "2026-12-17T22:22:41.346187",
-      "snippet": "{'keyword': 'ransomware', 'time': 1797544612.262058}",
+      "timestamp": "2026-12-18T05:45:29.373641",
+      "snippet": "{'keyword': 'ransomware', 'time': 1797569093.8746092}",
       "enrichment": []
     },
     {
-      "timestamp": "2026-12-17T22:22:41.346191",
-      "snippet": "{'keyword': 'zero day exploit', 'time': 1797544646.0468013}",
+      "timestamp": "2026-12-18T05:45:29.373644",
+      "snippet": "{'keyword': 'zero day exploit', 'time': 1797569128.546628}",
       "enrichment": []
     }
   ]
