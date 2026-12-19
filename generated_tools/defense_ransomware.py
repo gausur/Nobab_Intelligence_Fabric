@@ -1,41 +1,36 @@
 #!/usr/bin/env python3
 # Nobab AI defense for ransomware
-# Generated 2026-12-19 07:19:05.851953
+# Generated 2026-12-19 13:47:59.993210
 
-import os
-import sys
-import json
 import subprocess
+import json
 
-def detect_ransomware(file_path):
+def detect_ransomware(file):
     try:
-        with open(file_path, 'rb') as f:
-            data = f.read()
-            if b'RANSOM' in data:
-                return True
-            else:
-                return False
-    except Exception:
+        output = subprocess.check_output(["strings", file])
+        output = output.decode("utf-8")
+        if "encrypt" in output or "payload" in output:
+            return True
+        else:
+            return False
+    except subprocess.CalledProcessError:
         return False
 
-def mitigate_ransomware(file_path):
+def mitigate_ransomware(file):
     try:
-        with open(file_path, 'rb') as f:
-            data = f.read()
-            if b'RANSOM' in data:
-                subprocess.check_call(['rm', file_path])
-                return True
-            else:
-                return False
-    except Exception:
+        output = subprocess.check_output(["strings", file])
+        output = output.decode("utf-8")
+        if "encrypt" in output:
+            return True
+        else:
+            return False
+    except subprocess.CalledProcessError:
         return False
 
 def main():
-    file_path = sys.argv[1]
-    if detect_ransomware(file_path):
-        mitigate_ransomware(file_path)
-    else:
-        print('No ransomware detected')
+    file = sys.argv[1]
+    if detect_ransomware(file):
+        mitigate_ransomware(file)
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()
