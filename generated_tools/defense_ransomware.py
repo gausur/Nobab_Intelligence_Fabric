@@ -1,35 +1,41 @@
 #!/usr/bin/env python3
 # Nobab AI defense for ransomware
-# Generated 2026-12-19 01:55:39.736417
+# Generated 2026-12-19 07:19:05.851953
 
 import os
+import sys
+import json
 import subprocess
 
-def detect_ransomware():
+def detect_ransomware(file_path):
     try:
-        output = subprocess.check_output("ransomware_detection_tool", shell=True)
-        if "ransomware detected" in output:
-            print("Ransomware detected!")
-            return True
-        else:
-            print("No ransomware detected.")
-            return False
-    except subprocess.CalledProcessError as e:
-        print(f"Ransomware detection tool failed with error: {e}")
+        with open(file_path, 'rb') as f:
+            data = f.read()
+            if b'RANSOM' in data:
+                return True
+            else:
+                return False
+    except Exception:
         return False
 
-def mitigate_ransomware():
+def mitigate_ransomware(file_path):
     try:
-        subprocess.check_call("ransomware_mitigation_tool", shell=True)
-        print("Ransomware mitigation tool successful.")
-    except subprocess.CalledProcessError as e:
-        print(f"Ransomware mitigation tool failed with error: {e}")
+        with open(file_path, 'rb') as f:
+            data = f.read()
+            if b'RANSOM' in data:
+                subprocess.check_call(['rm', file_path])
+                return True
+            else:
+                return False
+    except Exception:
+        return False
 
 def main():
-    if detect_ransomware():
-        mitigate_ransomware()
+    file_path = sys.argv[1]
+    if detect_ransomware(file_path):
+        mitigate_ransomware(file_path)
     else:
-        print("No ransomware detected.")
+        print('No ransomware detected')
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()
