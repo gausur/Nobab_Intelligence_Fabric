@@ -1,35 +1,45 @@
 #!/usr/bin/env python3
 # Nobab AI defense for ransomware
-# Generated 2026-12-20 19:10:40.917412
+# Generated 2026-12-20 23:01:44.697333
 
 import os
-import re
-import sys
+import shutil
 import subprocess
+import time
+import zipfile
 
 def detect_ransomware(file_path):
-    with open(file_path, "r") as f:
-        content = f.read()
-        if re.search(r"^I am a ransomware$", content):
-            return True
-        else:
-            return False
+    """
+    Detect ransomware by checking if the file is a zip file and if it contains a specific file.
+    """
+    try:
+        with zipfile.ZipFile(file_path) as zip_file:
+            if 'ransom.txt' in zip_file.namelist():
+                return True
+    except zipfile.BadZipFile:
+        pass
+    return False
 
 def mitigate_ransomware(file_path):
-    with open(file_path, "r") as f:
-        content = f.read()
-        if re.search(r"^I am a ransomware$", content):
-            print("Detected ransomware!")
-            subprocess.run(["rm", "-rf", file_path])
-        else:
-            print("No ransomware detected.")
+    """
+    Mitigate ransomware by renaming the file and removing it from the system.
+    """
+    original_filename = os.path.basename(file_path)
+    new_filename = 'deleted' + original_filename
+    shutil.move(file_path, new_filename)
+    subprocess.run(['rm', '-rf', file_path])
 
-if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        print("Usage: python ransomware_detector.py <file_path>")
-        sys.exit(1)
-    file_path = sys.argv[1]
-    if detect_ransomware(file_path):
-        mitigate_ransomware(file_path)
-    else:
-        print("No ransomware detected.")
+def main():
+    """
+    Main function to detect and mitigate ransomware attacks.
+    """
+    while True:
+        time.sleep(60)
+        for root, dirs, files in os.walk('/'):
+            for file in files:
+                file_path = os.path.join(root, file)
+                if detect_ransomware(file_path):
+                    mitigate_ransomware(file_path)
+
+if __name__ == '__main__':
+    main()
