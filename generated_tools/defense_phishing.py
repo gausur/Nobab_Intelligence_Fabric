@@ -1,23 +1,33 @@
 #!/usr/bin/env python3
 # Nobab AI defense for phishing
-# Generated 2026-12-20 15:06:54.972525
+# Generated 2026-12-20 19:12:09.511431
 
 import re
 import urllib.parse
-from urllib.parse import urlparse
 
-def is_phishing_attempt(url):
-    parsed_url = urlparse(url)
-    if not parsed_url.scheme or not parsed_url.netloc:
+def is_phishing_attack(url):
+    parsed_url = urllib.parse.urlparse(url)
+    if parsed_url.scheme != "https":
         return True
-    if re.match(r'[a-zA-Z0-9]+\.[a-zA-Z0-9]+\.[a-zA-Z0-9]+', parsed_url.netloc):
-        return True
-    if re.match(r'[a-zA-Z0-9]+\.[a-zA-Z0-9]+\.[a-zA-Z0-9]+\.[a-zA-Z0-9]+', parsed_url.netloc):
+    if parsed_url.netloc.endswith(".com"):
         return True
     return False
 
-def mitigate_phishing_attempt(url):
-    if is_phishing_attempt(url):
-        raise ValueError('Phishing attempt detected')
+def mitigate_phishing_attack(url):
+    parsed_url = urllib.parse.urlparse(url)
+    if parsed_url.scheme != "https":
+        return f"https://{parsed_url.netloc}{parsed_url.path}"
+    else:
+        return url
 
-mitigate_phishing_attempt('http://www.example.com')
+def main():
+    url = input("Enter a URL: ")
+    if is_phishing_attack(url):
+        print("Phishing attack detected!")
+        mitigated_url = mitigate_phishing_attack(url)
+        print(f"Mitigated URL: {mitigated_url}")
+    else:
+        print("No phishing attack detected.")
+
+if __name__ == "__main__":
+    main()
