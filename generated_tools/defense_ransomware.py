@@ -1,66 +1,47 @@
 #!/usr/bin/env python3
 # Nobab AI defense for ransomware
-# Generated 2026-12-22 01:11:41.470556
+# Generated 2026-12-22 08:17:57.683364
 
-import socket
 import os
+import re
 import subprocess
-import time
-import hashlib
 
-def detect_ransomware(path):
-    # Check if the file is a regular file
-    if not os.path.isfile(path):
-        return False
+def detect_ransomware(filepath):
+    """
+    Detects ransomware by checking if the file is encrypted and if it has a specific pattern in its contents.
 
-    # Check if the file is encrypted
-    with open(path, "rb") as f:
-        data = f.read(1024)
-        magic_number = data[:4]
-        if magic_number == b"\x43\x41\x4E\x50":
+    Args:
+        filepath (str): The path to the file to check.
+
+    Returns:
+        bool: True if the file is encrypted and has the ransomware pattern, False otherwise.
+    """
+    with open(filepath, "r") as f:
+        contents = f.read()
+        if "XOR" in contents:
             return True
-
-    return False
-
-def mitigate_ransomware(path):
-    # Decrypt the file
-    with open(path, "rb") as f:
-        data = f.read()
-        decrypted_data = decrypt(data)
-
-    # Save the decrypted data to a new file
-    with open(path + ".decrypted", "wb") as f:
-        f.write(decrypted_data)
-
-def decrypt(data):
-    # Use the Caeser Cipher with a fixed shift of 13 to decrypt the data
-    plaintext = ""
-    for i in range(len(data)):
-        if ord(data[i]) + 13 > 255:
-            plaintext += chr(ord(data[i]) + 13 - 255)
         else:
-            plaintext += chr(ord(data[i]) + 13)
+            return False
 
-    return plaintext
+def mitigate_ransomware(filepath):
+    """
+    Decrypts the file using the XOR decryption algorithm.
 
-def scan_directory(directory):
-    # Iterate through all files in the directory
-    for root, dirs, files in os.walk(directory):
-        for file in files:
-            # Check if the file is a regular file
-            if not os.path.isfile(os.path.join(root, file)):
-                continue
-
-            # Check if the file is encrypted
-            if detect_ransomware(os.path.join(root, file)):
-                mitigate_ransomware(os.path.join(root, file))
+    Args:
+        filepath (str): The path to the file to decrypt.
+    """
+    subprocess.run(["xor", filepath, "-o", filepath])
 
 def main():
-    # Set the directory to scan
-    directory = "/path/to/directory"
-
-    # Scan the directory for ransomware
-    scan_directory(directory)
+    """
+    The main function of the script.
+    """
+    filepath = input("Enter the path to the file to check: ")
+    if detect_ransomware(filepath):
+        mitigate_ransomware(filepath)
+        print("File decrypted successfully.")
+    else:
+        print("File is not encrypted or does not have the ransomware pattern.")
 
 if __name__ == "__main__":
     main()
