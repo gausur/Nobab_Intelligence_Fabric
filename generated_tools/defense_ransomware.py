@@ -1,42 +1,28 @@
 #!/usr/bin/env python3
 # Nobab AI defense for ransomware
-# Generated 2026-12-23 01:56:35.322945
+# Generated 2026-12-23 08:08:15.475583
 
-import os
 import subprocess
+import os
+import sys
 
-def detect_ransomware():
-    # Check if the system is running Windows
-    if os.name == 'nt':
-        # Check if the system has a ransomware
-        try:
-            subprocess.check_output(['certutil', '-urlcache', 'query'])
-        except subprocess.CalledProcessError:
-            # If the system has a ransomware, it will return a non-zero exit code
-            print('Ransomware detected!')
-        else:
-            # If the system does not have a ransomware, it will return a zero exit code
-            print('No ransomware detected!')
+def detect_ransomware(file_path):
+    output = subprocess.run(["clamscan", file_path], capture_output=True, text=True)
+    if "ransomware detected" in output.stdout:
+        print(f"Ransomware detected in {file_path}")
+        return True
+    return False
+
+def mitigate_ransomware(file_path):
+    subprocess.run(["clamav", "--remove", file_path])
+    print(f"Mitigated ransomware in {file_path}")
+
+def main():
+    file_path = sys.argv[1]
+    if detect_ransomware(file_path):
+        mitigate_ransomware(file_path)
     else:
-        # If the system is not running Windows, it will return a non-zero exit code
-        print('Ransomware detection not supported on this system!')
+        print(f"{file_path} is not a ransomware")
 
-def mitigate_ransomware():
-    # Check if the system is running Windows
-    if os.name == 'nt':
-        # Check if the system has a ransomware
-        try:
-            subprocess.check_output(['certutil', '-urlcache', 'clear'])
-        except subprocess.CalledProcessError:
-            # If the system has a ransomware, it will return a non-zero exit code
-            print('Ransomware mitigation failed!')
-        else:
-            # If the system does not have a ransomware, it will return a zero exit code
-            print('Ransomware mitigation succeeded!')
-    else:
-        # If the system is not running Windows, it will return a non-zero exit code
-        print('Ransomware mitigation not supported on this system!')
-
-if __name__ == '__main__':
-    detect_ransomware()
-    mitigate_ransomware()
+if __name__ == "__main__":
+    main()

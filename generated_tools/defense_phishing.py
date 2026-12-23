@@ -1,35 +1,34 @@
 #!/usr/bin/env python3
 # Nobab AI defense for phishing
-# Generated 2026-12-23 01:55:20.807962
+# Generated 2026-12-23 08:07:26.928744
 
 import re
 import urllib.parse
 
-def detect_phishing_attack(url):
-    parsed_url = urllib.parse.urlparse(url)
-    domain = parsed_url.netloc
-    if not re.match(r'^[a-z0-9][a-z0-9\-]{2,62}\.[a-z]{2,}$', domain):
-        print(f'Invalid domain: {domain}')
+def is_phishing_url(url):
+    # Check if the URL is a valid scheme
+    if not urllib.parse.urlparse(url).scheme:
         return False
-    return True
+
+    # Check if the URL contains any suspicious characters
+    if re.search(r'[;|&|<|>|"|']', url):
+        return True
+
+    # Check if the URL contains any suspicious subdomains
+    if re.search(r'\.(?:co\.uk|asia|ru|net|org)$', url):
+        return True
+
+    # Check if the URL contains any suspicious TLDs
+    if re.search(r'\.(?:asia|info|pro|net|org)$', url):
+        return True
+
+    return False
 
 def mitigate_phishing_attack(url):
-    parsed_url = urllib.parse.urlparse(url)
-    query = urllib.parse.parse_qs(parsed_url.query)
-    if '__phishing_attack__' in query:
-        print(f'Phishing attack detected: {url}')
-        return False
-    return True
-
-def main():
-    url = input('Enter URL: ')
-    if detect_phishing_attack(url):
-        if mitigate_phishing_attack(url):
-            print(f'Mitigated phishing attack: {url}')
-        else:
-            print(f'Failed to mitigate phishing attack: {url}')
+    # Check if the URL is a phishing URL
+    if is_phishing_url(url):
+        # Redirect the user to the homepage
+        return urllib.parse.urlparse(url).scheme + '://' + urllib.parse.urlparse(url).netloc
     else:
-        print(f'No phishing attack detected: {url}')
-
-if __name__ == '__main__':
-    main()
+        # Return the original URL
+        return url
