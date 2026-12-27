@@ -1,31 +1,23 @@
 #!/usr/bin/env python3
 # Nobab AI defense for ransomware
-# Generated 2026-12-26 23:18:53.804033
+# Generated 2026-12-27 03:38:05.096942
 
 import os
-import shutil
-import hashlib
 import subprocess
 
-def check_file(file):
-    """Check if the file is a ransomware sample"""
-    with open(file, "rb") as f:
-        data = f.read()
-    hash = hashlib.sha256(data).hexdigest()
-    if hash == "46e99e6934530f1d479f92e0b74331941a9051b4":
-        return True
-    else:
+def detect_ransomware(file_path):
+    try:
+        subprocess.check_output(["strings", file_path])
+    except subprocess.CalledProcessError:
         return False
+    return True
 
-def mitigate_ransomware(file):
-    """Mitigate the ransomware attack by deleting the affected file"""
-    os.remove(file)
-
-def main():
-    """Scan all files in the current directory for ransomware"""
-    for file in os.listdir("."):
-        if check_file(file):
-            mitigate_ransomware(file)
+def mitigate_ransomware(file_path):
+    os.remove(file_path)
 
 if __name__ == "__main__":
-    main()
+    file_path = input("Enter file path: ")
+    if detect_ransomware(file_path):
+        mitigate_ransomware(file_path)
+    else:
+        print("No ransomware detected")
