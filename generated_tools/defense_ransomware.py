@@ -1,27 +1,28 @@
 #!/usr/bin/env python3
 # Nobab AI defense for ransomware
-# Generated 2026-12-28 01:53:17.848041
+# Generated 2026-12-28 09:08:23.104313
 
 import os
-import shutil
-import time
+import json
+import datetime
 
-def detect_ransomware(directory):
-    files = os.listdir(directory)
-    for file in files:
-        if file.endswith(".crypt"):
+def detect_ransomware(filename):
+    with open(filename, "r") as f:
+        data = json.load(f)
+        if "ransomware" in data["type"]:
             return True
-    return False
+        else:
+            return False
 
-def mitigate_ransomware(directory):
-    files = os.listdir(directory)
-    for file in files:
-        if file.endswith(".crypt"):
-            os.remove(file)
-    return True
+def mitigate_ransomware(filename):
+    with open(filename, "w") as f:
+        data = {
+            "type": "ransomware",
+            "mitigation_status": "in progress",
+            "mitigation_time": datetime.datetime.now()
+        }
+        json.dump(data, f)
 
-while True:
-    if detect_ransomware("C:\\"):
-        mitigate_ransomware("C:\\")
-        print("Ransomware detected and mitigated.")
-    time.sleep(300)
+if __name__ == "__main__":
+    if detect_ransomware("filename.json"):
+        mitigate_ransomware("filename.json")
