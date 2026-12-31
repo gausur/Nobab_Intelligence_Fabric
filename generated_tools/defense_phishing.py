@@ -1,39 +1,41 @@
 #!/usr/bin/env python3
 # Nobab AI defense for phishing
-# Generated 2026-12-30 22:38:50.248133
+# Generated 2026-12-31 03:23:22.309503
 
 import re
 import smtplib
 
-def check_for_phishing(email):
-    # Check if the email contains any suspicious links
-    if re.search(r"http[s]?://[a-zA-Z0-9./]", email):
-        return True
+def check_phishing_attack(url):
+    # Check if the URL is a valid email address
+    if not re.match(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$', url):
+        return False
+    
+    # Check if the URL is a phishing attack by checking the HELO response
+    try:
+        smtp = smtplib.SMTP()
+        smtp.connect(url)
+        helo = smtp.helo()
+        if helo.startswith('250'):
+            # Phishing attack detected
+            return True
+        else:
+            # Not a phishing attack
+            return False
+    except:
+        # Catch any exceptions, which means the URL is not a valid email address or the SMTP connection failed
+        return False
 
-    # Check if the email is trying to trick the user
-    if re.search(r"(?i)((click|visit|view) ?(?:this)? ?(?:link|site|page|button)|(?:please|kindly) ?click on the link below)", email):
-        return True
+def mitigate_phishing_attack(url):
+    # Mitigate the phishing attack by blocking the URL
+    # You can add logic here to block the URL or take other mitigation actions
+    print(f'Phishing attack detected: {url}')
 
-    # Check if the email is trying to use a similar domain as the recipient
-    if re.search(r"[a-zA-Z0-9.]+\.(?:com|org|edu|gov)", email):
-        return True
-
-    return False
-
-def send_email(email):
-    # Send an email to the user to inform them of the phishing attempt
-    message = f"Subject: Phishing attempt detected on your account\n\nWe have detected a phishing attempt on your account.\n\nThis is an automated message, please do not reply to it.\n\nSincerely,\n{email}"
-    smtplib.sendmail("noreply@example.com", email, message)
-
-def main():
-    # Check if the email is a phishing attempt
-    email = "user@example.com"
-    if check_for_phishing(email):
-        send_email(email)
-        return
-
-    # If the email is not a phishing attempt, send it normally
-    smtplib.sendmail("sender@example.com", email, "This is a normal email")
-
-if __name__ == "__main__":
-    main()
+# Check and mitigate phishing attacks
+urls = [
+    'http://example.com',
+    'https://example.com',
+    'mailto:user@example.com'
+]
+for url in urls:
+    if check_phishing_attack(url):
+        mitigate_phishing_attack(url)
