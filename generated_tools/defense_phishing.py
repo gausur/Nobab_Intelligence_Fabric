@@ -1,41 +1,23 @@
 #!/usr/bin/env python3
 # Nobab AI defense for phishing
-# Generated 2026-12-31 03:23:22.309503
+# Generated 2027-01-01 09:08:31.599036
 
 import re
-import smtplib
 
-def check_phishing_attack(url):
-    # Check if the URL is a valid email address
-    if not re.match(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$', url):
+def is_phishing_attack(url):
+    pattern = r"^https?:\/\/[^\.]+\.(?:com|net|org)\/.*"
+    if re.match(pattern, url):
         return False
-    
-    # Check if the URL is a phishing attack by checking the HELO response
-    try:
-        smtp = smtplib.SMTP()
-        smtp.connect(url)
-        helo = smtp.helo()
-        if helo.startswith('250'):
-            # Phishing attack detected
-            return True
-        else:
-            # Not a phishing attack
-            return False
-    except:
-        # Catch any exceptions, which means the URL is not a valid email address or the SMTP connection failed
-        return False
+    else:
+        return True
 
 def mitigate_phishing_attack(url):
-    # Mitigate the phishing attack by blocking the URL
-    # You can add logic here to block the URL or take other mitigation actions
-    print(f'Phishing attack detected: {url}')
+    if is_phishing_attack(url):
+        print("Phishing attack detected!")
+        return None
+    else:
+        return url
 
-# Check and mitigate phishing attacks
-urls = [
-    'http://example.com',
-    'https://example.com',
-    'mailto:user@example.com'
-]
-for url in urls:
-    if check_phishing_attack(url):
-        mitigate_phishing_attack(url)
+if __name__ == "__main__":
+    url = input("Enter the URL: ")
+    mitigate_phishing_attack(url)
