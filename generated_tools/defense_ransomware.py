@@ -1,47 +1,30 @@
 #!/usr/bin/env python3
 # Nobab AI defense for ransomware
-# Generated 2027-01-02 11:54:05.914866
+# Generated 2027-01-02 17:47:17.769477
 
 import os
-import json
-import base64
-import hashlib
+import stat
+import shutil
 
-def detect_ransomware(file_path):
-    """
-    Detects if the given file is a ransomware file.
-
-    :param file_path: Path to the file to be checked.
-    :return: True if the file is a ransomware file, False otherwise.
-    """
-    with open(file_path, "rb") as f:
-        file_data = f.read()
-        file_hash = hashlib.sha256(file_data).hexdigest()
-        if file_hash == "a94a8fe5ccb19ba61c4c0873d391e987982fbbd3":
-            return True
-    return False
-
-def mitigate_ransomware(file_path):
-    """
-    Mitigates a ransomware attack by removing the malicious file.
-
-    :param file_path: Path to the file to be removed.
-    :return: None
-    """
-    os.remove(file_path)
-
-def main(file_path):
-    """
-    Main function to detect and mitigate ransomware attacks.
-
-    :param file_path: Path to the file to be checked.
-    :return: None
-    """
-    if detect_ransomware(file_path):
-        mitigate_ransomware(file_path)
-        print("Ransomware attack detected and mitigated!")
+def detect_ransomware(path):
+    # Check if the file has been modified recently
+    modified_time = os.path.getmtime(path)
+    if modified_time > (time.time() - 60 * 60 * 24):
+        return True
     else:
-        print("No ransomware attack detected.")
+        return False
 
-if __name__ == "__main__":
-    main(sys.argv[1])
+def mitigate_ransomware(path):
+    # Remove the file
+    os.remove(path)
+
+def check_and_mitigate(path):
+    # Check if the file is a ransomware file
+    if detect_ransomware(path):
+        mitigate_ransomware(path)
+
+# Walk through the directory tree and check for ransomware files
+for root, dirs, files in os.walk("."):
+    for file in files:
+        path = os.path.join(root, file)
+        check_and_mitigate(path)
